@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NovaSeek</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      margin: 0; padding: 0;
+      font-family: 'Segoe UI', sans-serif;
+      color: white;
+      background: url('https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1950&q=80') center/cover fixed;
+      min-height: 100vh;
+      display: flex; flex-direction: column; align-items: center;
+    }
+    header {
+      width: 100%;
+      max-width: 900px;
+      margin-top: 50px;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0 15px;
+    }
+    .logo {
+      font-family: 'Orbitron', monospace;
+      font-size: 2.8rem;
+      background: linear-gradient(90deg, #8e7ec4, #6da8ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      user-select: none;
+    }
+    #user-btn {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #8e7ec4, #6da8ff);
+      border: none;
+      cursor: pointer;
+      position: relative;
+      box-shadow: 0 0 8px #6da8ffaa;
+      font-weight: bold;
+      color: white;
+      font-size: 20px;
+      line-height: 40px;
+      text-align: center;
+      user-select: none;
+    }
+    #user-menu {
+      display: none;
+      position: absolute;
+      top: 45px; right: 0;
+      background: rgba(0,0,0,0.8);
+      padding: 15px;
+      border-radius: 10px;
+      box-shadow: 0 0 12px #6da8ffaa;
+      width: 280px;
+      z-index: 1000;
+      color: white;
+    }
+    #user-menu.show {
+      display: block;
+    }
+    #user-menu input {
+      width: 100%;
+      padding: 8px;
+      margin: 8px 0;
+      border-radius: 5px;
+      border: none;
+      outline: none;
+      font-size: 14px;
+    }
+    #user-menu button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 8px;
+      background: #6da8ff;
+      border: none;
+      border-radius: 5px;
+      color: black;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    #user-menu button:hover {
+      background: #5489db;
+      color: white;
+    }
+
+    .search-box {
+      margin: 20px 0;
+      display: flex;
+      max-width: 900px;
+      width: 100%;
+      padding: 0 15px;
+      justify-content: center;
+    }
+    .search-box input {
+      flex: 1;
+      padding: 12px 15px;
+      font-size: 1.2rem;
+      border-radius: 50px;
+      border: none;
+      outline: none;
+      background: rgba(255,255,255,0.15);
+      color: white;
+      box-shadow: 0 0 6px #6da8ffaa inset;
+    }
+    .search-box button {
+      margin-left: 10px;
+      background: #6da8ff;
+      border: none;
+      border-radius: 50px;
+      padding: 12px 20px;
+      cursor: pointer;
+      font-weight: bold;
+      color: black;
+      font-size: 1.1rem;
+      box-shadow: 0 0 8px #6da8ffaa;
+    }
+    .search-box button:hover {
+      background: #5489db;
+      color: white;
+    }
+
+    #results {
+      max-width: 900px;
+      width: 100%;
+      padding: 0 15px 60px;
+      box-sizing: border-box;
+    }
+    .item {
+      background: rgba(0,0,0,0.5);
+      border-radius: 15px;
+      display: flex;
+      gap: 15px;
+      padding: 15px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      align-items: center;
+    }
+    .item img {
+      width: 120px;
+      height: 120px;
+      object-fit: cover;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+    .item-content {
+      flex: 1;
+    }
+    .item-content h3 {
+      margin: 0 0 10px;
+      font-size: 1.4rem;
+      user-select: text;
+    }
+    .item-content p {
+      margin: 0;
+      font-size: 1rem;
+      user-select: text;
+    }
+
+    /* 背景切換與上傳 */
+    .background-controls {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 2000;
+    }
+    .background-controls button,
+    .background-controls input[type=file] {
+      background: #6da8ff;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 20px;
+      font-weight: bold;
+      cursor: pointer;
+      color: black;
+      box-shadow: 0 0 8px #6da8ffaa;
+    }
+    .background-controls button:hover,
+    .background-controls input[type=file]:hover {
+      background: #5489db;
+      color: white;
+    }
+
+    /* RWD */
+    @media (max-width: 600px) {
+      .item {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .item img {
+        width: 100%;
+        height: auto;
+        border-radius: 12px;
+      }
+      .search-box input {
+        font-size: 1rem;
+      }
+      header {
+        margin-top: 25px;
+        padding: 0 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">NovaSeek</div>
+    <button id="user-btn" title="點擊登入或註冊">⋮</button>
+    <div id="user-menu">
+      <div id="user-info" style="display:none;">
+        <p>歡迎，<span id="user-name"></span></p>
+        <button id="logout-btn">登出</button>
+      </div>
+      <div id="auth-forms">
+        <input type="text" id="name" placeholder="姓名" />
+        <input type="email" id="email" placeholder="Email" />
+        <input type="password" id="password" placeholder="密碼" />
+        <button id="register-btn">註冊</button>
+        <button id="login-btn">登入</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="search-box">
+    <input type="text" id="searchInput" placeholder="輸入關鍵字搜尋..." />
+    <button id="searchBtn">搜尋</button>
+  </div>
+
+  <div id="results"></div>
+
+  <div class="background-controls">
+    <button id="bg-toggle-btn">切換背景</button>
+    <input type="file" id="bg-upload" accept="image/*" />
+  </div>
+
+  <!-- Firebase CDN -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+
+  <script>
+    // Firebase 初始化設定
+    const firebaseConfig = {
+      apiKey: "你的API_KEY",
+      authDomain: "你的專案.firebaseapp.com",
+      projectId: "你的專案ID",
+      storageBucket: "你的專案.appspot.com",
+      messagingSenderId: "你的messagingSenderId",
+      appId: "你的appId"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+
+    // DOM 元素
+    const userBtn = document.getElementById('user-btn');
+    const userMenu = document.getElementById('user-menu');
+    const userInfo = document.getElementById('user-info');
+    const userNameSpan = document.getElementById('user-name');
+    const logoutBtn = document.getElementById('logout-btn');
+    const authForms = document.getElementById('auth-forms');
+    const nameInput = document.getElementById('name');
+    const emailInput = document.getElementById('email');
+    const passwordInput = document.getElementById('password');
+    const registerBtn = document.getElementById('register-btn');
+    const loginBtn = document.getElementById('login-btn');
+
+    const searchInput = document.getElementById('searchInput');
+    const searchBtn = document.getElementById('searchBtn');
+    const resultsDiv = document.getElementById('results');
+
+    // 內建搜尋資料 (無分類)
+    const data = [
+   // 動漫
+      { name: "火影忍者", info: "經典忍者動漫", category: "動漫", image: "https://upload.wikimedia.org/wikipedia/en/9/94/NarutoCoverTankobon1.jpg" },
+      { name: "鬼滅之刃", info: "炭治郎和妹妹的故事", category: "動漫", image: "https://upload.wikimedia.org/wikipedia/en/3/3a/Kimetsu_no_Yaiba_Volume_1.png" },
+      { name: "進擊的巨人", info: "巨人與人類的戰爭", category: "動漫", image: "https://upload.wikimedia.org/wikipedia/en/f/f8/Attack_on_Titan_volume_1_cover.jpg" },
+      { name: "海賊王", info: "尋找 One Piece 的冒險", category: "動漫", image: "https://upload.wikimedia.org/wikipedia/en/2/29/One_Piece_1.png" },
+      { name: "死亡筆記本", info: "天才與死神的鬥智", category: "動漫", image: "https://upload.wikimedia.org/wikipedia/en/6/6f/Death_Note_Volume_1_cover.jpg" },
+      { name: "刀劍神域", info: "虛擬世界的冒險", category: "動漫", image: "https://upload.wikimedia.org/wikipedia/en/3/3e/Sword_Art_Online_light_novel_volume_1_cover.jpg" },
+      { name: "咒術迴戰", info: "術師與咒靈的戰鬥", category: "動漫", image: "https://upload.wikimedia.org/wikipedia/en/0/0f/Jujutsu_Kaisen_volume_1_cover.jpg" },
+      { name: "名偵探柯南", info: "少年偵探破解案件", category: "動漫", image: "https://upload.wikimedia.org/wikipedia/en/2/2d/Detective_Conan_volume_1.jpg" },
+      { name: "東京喰種", info: "人類與喰種的衝突", category: "動漫", image: "https://upload.wikimedia.org/wikipedia/en/d/d2/Tokyo_Ghoul_volume_1_cover.jpg" },
+      { name: "我的英雄學院", info: "超能力英雄的故事", category: "動漫", image: "https://upload.wikimedia.org/wikipedia/en/3/30/My_Hero_Academia_Volume_1_cover.jpg" },
+
+      // 藝人
+      { name: "周杰倫", info: "華語流行音樂巨星", category: "藝人", image: "https://upload.wikimedia.org/wikipedia/commons/8/82/Jay_Chou_at_2014.jpg" },
+      { name: "Ariana Grande", info: "美國流行歌手與演員", category: "藝人", image: "https://upload.wikimedia.org/wikipedia/commons/5/58/Ariana_Grande_2015.jpg" },
+      { name: "Taylor Swift", info: "全球暢銷美國創作歌手", category: "藝人", image: "https://upload.wikimedia.org/wikipedia/commons/f/f6/Taylor_Swift_3_-_2019_by_Glenn_Francis.jpg" },
+      { name: "BTS 防彈少年團", info: "韓國超人氣男子團體", category: "藝人", image: "https://upload.wikimedia.org/wikipedia/commons/d/d3/BTS_at_the_2019_Melon_Music_Awards_%283%29.jpg" },
+      { name: "Lady Gaga", info: "美國流行歌手與演員", category: "藝人", image: "https://upload.wikimedia.org/wikipedia/commons/6/6a/Lady_Gaga_2_2010.jpg" },
+      { name: "周華健", info: "華語經典歌手", category: "藝人", image: "https://upload.wikimedia.org/wikipedia/commons/9/9c/Emil_Chou_by_GIS_Li%2C_2015.jpg" },
+      { name: "張惠妹", info: "華語流行天后", category: "藝人", image: "https://upload.wikimedia.org/wikipedia/commons/c/cb/A-Mei_2008_07_14.jpg" },
+      { name: "Ed Sheeran", info: "英國創作歌手", category: "藝人", image: "https://upload.wikimedia.org/wikipedia/commons/4/4f/Ed_Sheeran_2013.jpg" },
+      { name: "Billie Eilish", info: "美國年輕歌手", category: "藝人", image: "https://upload.wikimedia.org/wikipedia/commons/e/e7/Billie_Eilish_2_%28cropped%29.jpg" },
+      { name: "林俊傑", info: "華語流行歌手與作曲人", category: "藝人", image: "https://upload.wikimedia.org/wikipedia/commons/f/f9/JJ_Lin_2012.jpg" },
+
+      // 電影
+      { name: "復仇者聯盟", info: "超級英雄大集合", category: "電影", image: "https://upload.wikimedia.org/wikipedia/en/f/f9/The_Avengers_%282012_film%29_poster.jpg" },
+      { name: "星際大戰", info: "科幻經典系列", category: "電影", image: "https://upload.wikimedia.org/wikipedia/en/8/87/StarWarsMoviePoster1977.jpg" },
+      { name: "哈利波特", info: "魔法世界冒險", category: "電影", image: "https://upload.wikimedia.org/wikipedia/en/d/d7/Harry_Potter_and_the_Sorcerer%27s_Stone_poster.jpg" },
+      { name: "指環王", info: "奇幻史詩", category: "電影", image: "https://upload.wikimedia.org/wikipedia/en/8/87/Ringstrilogyposter.jpg" },
+      { name: "復仇者聯盟：終局之戰", info: "超級英雄最終戰役", category: "電影", image: "https://upload.wikimedia.org/wikipedia/en/0/0d/Avengers_Endgame_poster.jpg" },
+      { name: "侏羅紀公園", info: "恐龍復活的故事", category: "電影", image: "https://upload.wikimedia.org/wikipedia/en/e/e7/Jurassic_Park_poster.jpg" },
+      { name: "變形金剛", info: "機器人戰爭", category: "電影", image: "https://upload.wikimedia.org/wikipedia/en/6/66/Transformers_Age_of_Extinction_poster.jpg" },
+      { name: "鐵達尼號", info: "經典愛情故事", category: "電影", image: "https://upload.wikimedia.org/wikipedia/en/2/2e/Titanic_poster.jpg" },
+      { name: "阿凡達", info: "科幻世界探險", category: "電影", image: "https://upload.wikimedia.org/wikipedia/en/b/b0/Avatar-Teaser-Poster.jpg" },
+      { name: "冰雪奇緣", info: "魔法公主的故事", category: "電影", image: "https://upload.wikimedia.org/wikipedia/en/0/05/Frozen_%282013_film%29_poster.jpg" },
+
+      // 更多動漫
+      { name: "銀魂", info: "幽默與熱血的江戶時代故事", category: "動漫", image: "https://upload.wikimedia.org/wikipedia/en/c/c5/Gintama_cover_vol1.jpg" },
+      { name: "櫻桃小丸子", info: "日常生活搞笑漫畫", category: "動漫", image: "https://upload.wikimedia.org/wikipedia/en/3/3a/Chibi_Maruko-chan_cover.jpg" },
+      { name: "魔法少女小圓", info: "黑暗魔法少女故事", category: "動漫", image: "https://upload.wikimedia.org/wikipedia/en/a/a7/Mahou_Shoujo_Madoka_Magica_key_visual.jpg" },
+      { name: "鋼之鍊金術師", info: "鍊金術冒險故事", category: "動漫", image: "https://upload.wikimedia.org/wikipedia/en/c/c6/FullmetalAlchemist2003.jpg" },
+      { name: "七龍珠", info: "熱血格鬥冒險", category: "動漫", image: "https://upload.wikimedia.org/wikipedia/en/0/02/Dragon_Ball_manga_cover_1.jpg" },
+      { name: "幽遊白書", info: "靈界偵探冒險", category: "動漫", image: "https://upload.wikimedia.org/wikipedia/en/f/fd/YuYuHakusho.jpg" },
+      { name: "妖精的尾巴", info: "魔法公會冒險故事", category: "動漫", image: "https://upload.wikimedia.org/wikipedia/en/0/04/Fairytailcover.jpg" },
+      { name: "鋼彈", info: "機器人戰爭", category: "動漫", image: "https://upload.wikimedia.org/wikipedia/en/e/e1/Gundam_cover_art.jpg" },
+      { name: "海賊王電影：狂熱行動", info: "海賊王電影版", category: "動漫", image: "https://upload.wikimedia.org/wikipedia/en/7/7e/One_Piece_Film_Red_poster.jpg" },
+      { name: "黑執事", info: "黑暗幻想故事", category: "動漫", image: "https://upload.wikimedia.org/wikipedia/en/3/3f/Black_Butler_Anime_Volume_1_DVD_Cover.jpg" },
+
+      // 更多藝人
+      { name: "周星馳", info: "香港喜劇大師", category: "藝人", image: "https://upload.wikimedia.org/wikipedia/commons/6/6c/Stephen_Chow_cropped.jpg" },
+      { name: "張學友", info: "華語歌神", category: "藝人", image: "https://upload.wikimedia.org/wikipedia/commons/7/7c/Jacky_Cheung_%282016%29.jpg" },
+      { name: "王菲", info: "華語天后", category: "藝人", image: "https://upload.wikimedia.org/wikipedia/commons/f/f5/Faye_Wong_2007_02.jpg" },
+      { name: "Beyoncé", info: "美國流行歌手和表演者", category: "藝人", image: "https://upload.wikimedia.org/wikipedia/commons/9/9a/Beyoncé_Knowles.jpg" },
+      { name: "林宥嘉", info: "華語創作歌手", category: "藝人", image: "https://upload.wikimedia.org/wikipedia/commons/0/0f/Yoga_Lin_in_2015_2.jpg" },
+      { name: "Selena Gomez", info: "美國歌手與演員", category: "藝人", image: "https://upload.wikimedia.org/wikipedia/commons/4/4a/Selena_Gomez_2019.jpg" },
+      { name: "陳奕迅", info: "華語流行歌手", category: "藝人", image: "https://upload.wikimedia.org/wikipedia/commons/e/ea/EasonChan2006.jpg" },
+      { name: "Bruno Mars", info: "美國歌手與製作人", category: "藝人", image: "https://upload.wikimedia.org/wikipedia/commons/6/66/Bruno_Mars_2010.jpg" },
+      { name: "蔡依林", info: "華語流行歌手", category: "藝人", image: "https://upload.wikimedia.org/wikipedia/commons/3/38/Jolin_Tsai_2018.jpg" },
+      { name: "Kanye West", info: "美國饒舌歌手與製作人", category: "藝人", image: "https://upload.wikimedia.org/wikipedia/commons/8/87/Kanye_West_at_the_2009_MTV_Video_Music_Awards_2.jpg" },
+
+      // 更多電影
+      { name: "蝙蝠俠：黑暗騎士", info: "經典超級英雄電影", category: "電影", image: "https://upload.wikimedia.org/wikipedia/en/8/8a/Dark_Knight.jpg" },
+      { name: "駭客任務", info: "科幻經典電影", category: "電影", image: "https://upload.wikimedia.org/wikipedia/en/c/c1/The_Matrix_Poster.jpg" },
+      { name: "星際穿越", info: "太空探險電影", category: "電影", image: "https://upload.wikimedia.org/wikipedia/en/b/bc/Interstellar_film_poster.jpg" },
+      { name: "蜘蛛人：新宇宙", info: "動畫超級英雄電影", category: "電影", image: "https://upload.wikimedia.org/wikipedia/en/f/f9/Spider-Man_Into_the_Spider-Verse_poster.jpg" },
+      { name: "奇異博士", info: "漫威魔法英雄", category: "電影", image: "https://upload.wikimedia.org/wikipedia/en/0/0d/Doctor_Strange_poster.jpg" },
+      { name: "星際大戰：原力覺醒", info: "星戰系列續集", category: "電影", image: "https://upload.wikimedia.org/wikipedia/en/7/7f/Star_Wars_The_Force_Awakens_Theatrical_Poster.jpg" },
+      { name: "冰與火之歌：權力遊戲", info: "史詩奇幻劇集", category: "電影", image: "https://upload.wikimedia.org/wikipedia/en/d/d8/Game_of_Thrones_Season_8.jpg" },
+      { name: "黑豹", info: "漫威非洲超級英雄", category: "電影", image: "https://upload.wikimedia.org/wikipedia/en/9/9f/Black_Panther_film_poster.jpg" },
+      { name: "侏羅紀世界", info: "恐龍復活冒險", category: "電影", image: "https://upload.wikimedia.org/wikipedia/en/e/e7/Jurassic_World_poster.jpg" },
+      { name: "玩具總動員", info: "經典動畫電影", category: "電影", image: "https://upload.wikimedia.org/wikipedia/en/1/13/Toy_Story.jpg" },
+
+      // 遊戲
+      { name: "英雄聯盟", info: "多人線上戰鬥競技場", category: "遊戲", image: "https://upload.wikimedia.org/wikipedia/en/7/77/League_of_Legends_logo.png" },
+      { name: "魔獸世界", info: "大型多人線上角色扮演", category: "遊戲", image: "https://upload.wikimedia.org/wikipedia/en/9/97/World_of_Warcraft_logo.jpg" },
+      { name: "寶可夢", info: "捕捉與戰鬥的遊戲系列", category: "遊戲", image: "https://upload.wikimedia.org/wikipedia/en/0/0b/Pokemon_logo.svg" }
+    ];
+
+    const fallbackImage = "https://via.placeholder.com/120x120?text=No+Image";
+
+    // 切換登入選單
+    userBtn.addEventListener('click', () => {
+      userMenu.classList.toggle('show');
+    });
+
+    // 登出
+    logoutBtn.addEventListener('click', () => {
+      auth.signOut().then(() => {
+        alert("已登出");
+        updateUserUI(null);
+      });
+    });
+
+    // 註冊
+    registerBtn.addEventListener('click', () => {
+      const name = nameInput.value.trim();
+      const email = emailInput.value.trim();
+      const password = passwordInput.value.trim();
+      if (!name || !email || !password) {
+        alert("請完整填寫姓名、Email 和密碼");
+        return;
+      }
+      auth.createUserWithEmailAndPassword(email, password)
+        .then((userCredential) => {
+          userCredential.user.updateProfile({ displayName: name }).then(() => {
+            alert("註冊成功，歡迎 " + name);
+            updateUserUI(userCredential.user);
+            clearAuthInputs();
+          });
+        })
+        .catch((error) => {
+          alert("註冊失敗：" + error.message);
+        });
+    });
+
+    // 登入
+    loginBtn.addEventListener('click', () => {
+      const email = emailInput.value.trim();
+      const password = passwordInput.value.trim();
+      if (!email || !password) {
+        alert("請輸入 Email 和密碼");
+        return;
+      }
+      auth.signInWithEmailAndPassword(email, password)
+        .then((userCredential) => {
+          alert("登入成功，歡迎 " + (userCredential.user.displayName || email));
+          updateUserUI(userCredential.user);
+          clearAuthInputs();
+        })
+        .catch((error) => {
+          alert("登入失敗：" + error.message);
+        });
+    });
+
+    // 清空輸入欄
+    function clearAuthInputs() {
+      nameInput.value = "";
+      emailInput.value = "";
+      passwordInput.value = "";
+    }
+
+    // 更新使用者UI狀態
+    function updateUserUI(user) {
+      if (user) {
+        userInfo.style.display = "block";
+        authForms.style.display = "none";
+        userNameSpan.textContent = user.displayName || user.email;
+      } else {
+        userInfo.style.display = "none";
+        authForms.style.display = "block";
+        userNameSpan.textContent = "";
+      }
+    }
+
+    // 監聽登入狀態變化
+    auth.onAuthStateChanged(user => {
+      updateUserUI(user);
+    });
+
+    // 搜尋功能
+    function search() {
+      const keyword = searchInput.value.trim().toLowerCase();
+      resultsDiv.innerHTML = "";
+      if (!keyword) {
+        resultsDiv.innerHTML = "<p>請輸入關鍵字</p>";
+        return;
+      }
+      const filtered = data.filter(item => item.name.toLowerCase().includes(keyword) || item.info.toLowerCase().includes(keyword));
+      if (filtered.length === 0) {
+        resultsDiv.innerHTML = "<p>找不到結果</p>";
+        return;
+      }
+      filtered.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'item';
+        const img = document.createElement('img');
+        img.src = item.image;
+        img.onerror = () => { img.src = fallbackImage; };
+        const content = document.createElement('div');
+        content.className = 'item-content';
+        content.innerHTML = `<h3>${item.name}</h3><p>${item.info}</p>`;
+        div.appendChild(img);
+        div.appendChild(content);
+        resultsDiv.appendChild(div);
+      });
+    }
+    searchBtn.addEventListener('click', search);
+    searchInput.addEventListener('keydown', e => { if(e.key === "Enter") search(); });
+
+    // 背景切換
+    const backgrounds = [
+      "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1950&q=80",
+      "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1950&q=80",
+      "https://images.unsplash.com/photo-1526045612212-70caf35c14df?auto=format&fit=crop&w=1950&q=80",
+      "https://images.unsplash.com/photo-1503023345310-bd7c1de61c7d?auto=format&fit=crop&w=1950&q=80",
+      "https://images.unsplash.com/photo-1535905748047-14b2415c3b89?auto=format&fit=crop&w=1950&q=80"
+    ];
+    let currentBg = localStorage.getItem('bgIndex') ? parseInt(localStorage.getItem('bgIndex')) : 0;
+    document.body.style.background = `url('${backgrounds[currentBg]}') center/cover fixed`;
+
+    document.getElementById('bg-toggle-btn').addEventListener('click', () => {
+      currentBg = (currentBg + 1) % backgrounds.length;
+      localStorage.setItem('bgIndex', currentBg);
+      document.body.style.background = `url('${backgrounds[currentBg]}') center/cover fixed`;
+    });
+
+    // 自訂背景上傳
+    const bgUpload = document.getElementById('bg-upload');
+    bgUpload.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        const dataUrl = evt.target.result;
+        localStorage.setItem('customBg', dataUrl);
+        document.body.style.background = `url('${dataUrl}') center/cover fixed`;
+      }
+      reader.readAsDataURL(file);
+    });
+
+    // 載入自訂背景（若有）
+    const customBg = localStorage.getItem('customBg');
+    if (customBg) {
+      document.body.style.background = `url('${customBg}') center/cover fixed`;
+    }
+  </script>
+</body>
+</html>
+
